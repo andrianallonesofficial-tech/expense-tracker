@@ -11,8 +11,8 @@ button{background:#2563eb;border:0;font-weight:700;cursor:pointer}
 .big{font-size:28px;font-weight:800}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
 </style></head><body><main>
-<h1>💸 Expense Tracker</h1>
-<div class="card"><h2>Connect backend</h2>
+<h1>💸 Expense Tracker</h1><button style="width:auto;padding:6px 12px;float:right" onclick="const c=document.getElementById('connectCard');c.style.display=c.style.display==='none'?'block':'none'">⚙ Settings</button>
+<div class="card" id="connectCard"><h2>Connect backend</h2>
 <input id="api" placeholder="Apps Script Web App URL">
 <input id="token" type="password" placeholder="Your private access token">
 <button onclick="saveConfig()">Save connection</button><p id="status"></p></div>
@@ -52,5 +52,5 @@ async function loadTx(){
   }catch(e){$('status').textContent=e.message;}
 }
 async function delTx(id){if(!confirm('Delete this transaction?'))return;try{await call('delete',{id});loadTx();}catch(e){alert(e.message);}}
-if(localStorage.getItem('api'))loadTx();
+if(localStorage.getItem('api')&&localStorage.getItem('token')){document.getElementById('connectCard').style.display='none';loadTx();}
 </script></body></html>
