@@ -10,12 +10,14 @@ button{background:#2563eb;border:0;font-weight:700;cursor:pointer}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 .big{font-size:28px;font-weight:800}
 table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #334155;text-align:left}
-</style></head><body><main>
-<h1>💸 Expense Tracker</h1><button style="width:auto;padding:6px 12px;float:right" onclick="const c=document.getElementById('connectCard');c.style.display=c.style.display==='none'?'block':'none'">⚙ Settings</button>
-<div class="card" id="connectCard"><h2>Connect backend</h2>
-<input id="api" placeholder="Apps Script Web App URL">
-<input id="token" type="password" placeholder="Your private access token">
-<button onclick="saveConfig()">Save connection</button><p id="status"></p></div>
+</style></head><body><main><div id="login" style="position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;z-index:10">
+<div class="card" style="width:min(420px,90vw)"><h2>🔐 Expense Tracker Login</h2>
+<input id="loginApi" placeholder="Apps Script Web App URL">
+<input id="loginToken" type="password" placeholder="Your private access token">
+<button onclick="doLogin()">Login</button><p id="loginStatus"></p></div></div>
+
+<h1>💸 Expense Tracker</h1><button style="width:auto;padding:6px 12px;float:right" onclick="document.getElementById('login').style.display='flex'">🔐 Login</button>
+<p id="status"></p>
 
 <div class="grid">
 <div class="card">Income<div class="big" id="income">₱0</div></div>
@@ -29,8 +31,6 @@ table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px so
 </main>
 <script>
 const $=id=>document.getElementById(id);
-$('api').value=localStorage.getItem('api')||'';$('token').value=localStorage.getItem('token')||'';
-function saveConfig(){localStorage.setItem('api',$('api').value.trim());localStorage.setItem('token',$('token').value.trim());$('status').textContent='Saved on this device.';loadTx();}
 async function call(action,payload={}){
   const api=localStorage.getItem('api'),token=localStorage.getItem('token');
   if(!api||!token)throw new Error('Set backend URL and token first.');
@@ -52,5 +52,13 @@ async function loadTx(){
   }catch(e){$('status').textContent=e.message;}
 }
 async function delTx(id){if(!confirm('Delete this transaction?'))return;try{await call('delete',{id});loadTx();}catch(e){alert(e.message);}}
-if(localStorage.getItem('api')&&localStorage.getItem('token')){document.getElementById('connectCard').style.display='none';loadTx();}
+
+async function doLogin(){
+  const api=$('loginApi').value.trim(),token=$('loginToken').value.trim();
+  if(!api||!token){$('loginStatus').textContent='Enter URL and token.';return;}
+  localStorage.setItem('api',api);localStorage.setItem('token',token);
+  try{await call('list');document.getElementById('login').style.display='none';loadTx();}
+  catch(e){$('loginStatus').textContent=e.message;}
+}
+$('loginApi').value=localStorage.getItem('api')||'';if(localStorage.getItem('api')&&localStorage.getItem('token')){document.getElementById('login').style.display='none';loadTx();}
 </script></body></html>
